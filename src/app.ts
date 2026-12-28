@@ -19,6 +19,7 @@ const App = createApp({
   onShow() {
     const userStore = useUserStore()
     const favoriteStore = useFavoriteStore()
+
     userStore.init()
     favoriteStore.init()
   },

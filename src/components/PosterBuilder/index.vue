@@ -47,6 +47,7 @@ export default defineComponent({
     const initImages = (images: Image[]) => {
       const imageList = images.filter(item => item.url)
       const drawList = imageList.map((item, index) => getImageInfo(item, index))
+
       return Promise.all(drawList)
     }
 
@@ -59,11 +60,13 @@ export default defineComponent({
         setTimeout(() => {
           const pageInstance = Taro.getCurrentInstance()?.page || {} // 拿到当前页面实例
           const query = Taro.createSelectorQuery().in(pageInstance) // 确定在当前页面内匹配子元素
+
           query
             .select(`#${canvasId}`)
             .fields({ node: true, size: true, context: true }, res => {
               const canvas = res.node
               const ctx = canvas.getContext('2d')
+
               resolve({ ctx, canvas })
             })
             .exec()
@@ -78,14 +81,16 @@ export default defineComponent({
       Taro.canvasToTempFilePath(
         {
           canvas,
-          success: result => {
+          success(result) {
             Taro.hideLoading()
             context.emit('success', result)
           },
-          fail: error => {
+          fail(error) {
             const { errMsg } = error
+
             if (errMsg === 'canvasToTempFilePath:fail:create bitmap failed') {
               count.value += 1
+
               if (count.value <= 3) {
                 getTempFile(canvas)
               } else {
@@ -119,16 +124,19 @@ export default defineComponent({
       if (backgroundColor) {
         ctx.save() // 保存绘图上下文
         const grd = getLinearColor(ctx, backgroundColor, 0, 0, width, height)
+
         ctx.fillStyle = grd // 设置填充颜色
         ctx.fillRect(0, 0, width, height) // 填充一个矩形
         ctx.restore() // 恢复之前保存的绘图上下文
       }
+
       // 将要画的方块、文字、线条放进队列数组
       const queue = drawTasks
         .concat(
           texts.map(item => {
             item.type = 'text'
             item.zIndex = item.zIndex || 0
+
             return item
           }),
         )
@@ -136,6 +144,7 @@ export default defineComponent({
           blocks.map(item => {
             item.type = 'block'
             item.zIndex = item.zIndex || 0
+
             return item
           }),
         )
@@ -143,6 +152,7 @@ export default defineComponent({
           lines.map(item => {
             item.type = 'line'
             item.zIndex = item.zIndex || 0
+
             return item
           }),
         )
@@ -156,6 +166,7 @@ export default defineComponent({
           toPx,
           toRpx,
         }
+
         if (element.type === 'image') {
           await drawImage(element, drawOptions)
         } else if (element.type === 'text') {
@@ -177,6 +188,7 @@ export default defineComponent({
       if (props.showLoading) {
         Taro.showLoading({ mask: true, title: '生成中...' })
       }
+
       if (props.config?.images?.length) {
         initImages(props.config.images)
           .then(result => {

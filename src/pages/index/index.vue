@@ -21,19 +21,25 @@ function onGoNewsDetail(news: Story | TopStory) {
   if (!news.id) {
     return
   }
+
   Taro.navigateTo({ url: `/pages/detail/index?id=${news.id}` })
 }
+
 async function fetchNewsByDate() {
   const year = latestDate.value.slice(0, 4)
   const month = latestDate.value.slice(4, 6)
   const day = latestDate.value.slice(-2)
   const time = new Date(`${year}/${month}/${day}`)
+
   time.setDate(time.getDate() + dateOffset.value)
   const date = formatTime(time, { format: 'YYYYMMDD' })
+
   dateOffset.value = --dateOffset.value
   const res = await getNewsListByDate(date)
+
   newsList.value.push(res)
 }
+
 async function fetchLatestNews() {
   try {
     const res = await getLatestNewsList()
@@ -42,9 +48,11 @@ async function fetchLatestNews() {
     slides.value = topStories
     latestDate.value = date
     newsList.value = [res]
+
     if (res.stories.length > 3) {
       return
     }
+
     fetchNewsByDate()
   } catch (error) {
     console.log(error)
@@ -53,6 +61,7 @@ async function fetchLatestNews() {
 
 usePullDownRefresh(async () => {
   Taro.showLoading({ title: '加载中，请稍等' })
+
   try {
     await fetchLatestNews()
     dateOffset.value = INIT_DATE_OFFSET

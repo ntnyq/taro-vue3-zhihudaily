@@ -47,9 +47,9 @@ const shouldRenderPoster = computed(
 
 async function fetchNewsDetail(id: string) {
   try {
-    const res = await getNewsDetail(id)
-    const { title, image, body } = res
+    const { title, image, body } = await getNewsDetail(id)
     const story = normalizeStory(body)
+
     newsTitle.value = title
     newsImage.value = image
     images.value = story.images
@@ -59,6 +59,7 @@ async function fetchNewsDetail(id: string) {
     console.log(error)
   }
 }
+
 async function onPreviewImages(image: string) {
   try {
     await previewImage({ current: image, urls: images.value })
@@ -66,20 +67,24 @@ async function onPreviewImages(image: string) {
     showToast({ title: '预览图片失败，请重试', icon: 'error' })
   }
 }
+
 function onToggleFavoriteStory() {
   const storyMeta = {
     id: newsId.value,
     title: newsTitle.value,
     image: newsImage.value,
   }
+
   if (isChecked.value) {
     favoriteStore.addStory(storyMeta)
   } else {
     favoriteStore.removeStory(newsId.value)
   }
 }
+
 async function onGeneratePoster() {
   const time = formatTime(new Date(), { format: 'YYYY年MM月DD日' })
+
   posterConfig.value = {
     ...posterConfig.value,
     blocks: [
@@ -169,6 +174,7 @@ async function onGeneratePoster() {
     ],
   }
 }
+
 async function saveImage(filePath: string) {
   try {
     await saveImageToPhotosAlbum({ filePath })
@@ -183,15 +189,19 @@ async function saveImage(filePath: string) {
     console.log(error)
   }
 }
+
 async function onPosterGenerateSuccess(result: { tempFilePath: string }) {
   const { authSetting = {} } = await getSetting()
   const filePath = result.tempFilePath
+
   if (!filePath) {
     return showToast({ title: '图片生成失败，请重试', icon: 'error' })
   }
+
   if (authSetting['scope.writePhotosAlbum']) {
     return saveImage(filePath)
   }
+
   authorize({
     scope: 'scope.writePhotosAlbum',
     success() {
@@ -207,9 +217,11 @@ async function onPosterGenerateSuccess(result: { tempFilePath: string }) {
         confirmText: '去设置',
         confirmColor: '#2d8cf0',
       })
+
       if (!res.confirm) {
         return
       }
+
       openSetting()
     },
   })
@@ -227,9 +239,11 @@ useShareTimeline(() => ({
 
 onMounted(() => {
   const id = router.params.id
+
   if (!id) {
     return
   }
+
   newsId.value = id
   isChecked.value = favoriteStore.list.map(item => item.id).includes(id)
   fetchNewsDetail(id)
