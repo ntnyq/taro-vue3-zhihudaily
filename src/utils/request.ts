@@ -50,33 +50,41 @@ export const HTTPClient = {
       }
 
       const title = errMsg || `返回成功，但状态码为${statusCode}`
+
       Taro.showToast({ title, icon: 'none' })
+
       throw new Error(title)
     } catch (error) {
       const title =
         (error as { errorMsg: string }).errorMsg || '小程序数据请求失败'
+
       Taro.showToast({ title, icon: 'none' })
+
       throw new Error(title, { cause: error })
     }
   },
 
   get<T = any>(url: string, data = {}): Promise<T> {
     const options = { url, data }
+
     return HTTPClient.baseRequest(HTTPMethod.GET, options)
   },
 
   post(url: string, data = {}) {
     const options = { url, data }
+
     return HTTPClient.baseRequest(HTTPMethod.POST, options)
   },
 
   put(url: string, data = {}) {
     const options = { url, data }
+
     return HTTPClient.baseRequest(HTTPMethod.PUT, options)
   },
 
   delete(url: string, data = {}) {
     const options = { url, data }
+
     return HTTPClient.baseRequest(HTTPMethod.DELETE, options)
   },
 }

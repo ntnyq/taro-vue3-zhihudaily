@@ -12,12 +12,14 @@ export const useFavoriteStore = defineStore('favorite', () => {
 
   function addStory(story: StoryMeta) {
     const nextList = [story, ...list.value]
+
     list.value = nextList
     Storage.setFavoriteStoryList(nextList)
   }
 
   function removeStory(id: string) {
     const nextList = list.value.filter(item => item.id !== id)
+
     list.value = nextList
     Storage.setFavoriteStoryList(nextList)
   }
@@ -29,9 +31,11 @@ export const useFavoriteStore = defineStore('favorite', () => {
 
   function init() {
     const favoriteStoryList = Storage.getFavoriteStoryList()
+
     if (!favoriteStoryList || favoriteStoryList.length === 0) {
       return
     }
+
     list.value = favoriteStoryList
   }
 
