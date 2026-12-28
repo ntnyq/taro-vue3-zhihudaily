@@ -9,35 +9,44 @@ const favoriteStore = useFavoriteStore()
 
 function handleChooseAvatar(evt: MpEvent) {
   const { avatarUrl } = evt.detail as { avatarUrl: string }
+
   if (!avatarUrl) {
     return
   }
+
   userStore.setAvatar(avatarUrl)
 }
+
 async function handleNicknameChange(evt: MpEvent) {
   const { value: nickname } = evt.detail as { value: string }
   const res = await Taro.showModal({
     title: '提示',
     content: '确定设置该昵称吗？',
   })
+
   if (!res.confirm) {
     return
   }
+
   userStore.setNickname(nickname)
 }
+
 async function onClearAllCache() {
   const res = await Taro.showModal({
     title: '提示',
     content: '确定清理全部缓存吗？',
   })
+
   if (!res.confirm) {
     return
   }
+
   userStore.dispose()
   favoriteStore.dispose()
   await Taro.clearStorage()
   Taro.showToast({ title: '清理成功', icon: 'success' })
 }
+
 function onCellClick(key: string) {
   switch (key) {
     case 'copy':

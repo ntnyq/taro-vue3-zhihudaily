@@ -10,10 +10,13 @@ declare const wx: any
  */
 export function randomString(length: number) {
   let str = Math.random().toString(36).slice(2)
+
   if (str.length >= length) {
     return str.slice(0, Math.max(0, length))
   }
+
   str += randomString(length - str.length)
+
   return str
 }
 
@@ -85,6 +88,7 @@ export function ensureHttps(url: string) {
   if (!url.includes(':') || url.startsWith('http://tmp')) {
     return url
   }
+
   return url.replace('http://', 'https://')
 }
 
@@ -93,8 +97,8 @@ export function ensureHttps(url: string) {
  * @returns factor 单位转换系数 1rpx = factor * px
  */
 export function getFactor() {
-  const sysInfo = Taro.getSystemInfoSync()
-  const { screenWidth } = sysInfo
+  const { screenWidth } = Taro.getSystemInfoSync()
+
   return screenWidth / 750
 }
 
@@ -126,6 +130,7 @@ export async function downloadFile(url: string) {
   // wx.env.USER_DATA_PATH 文件系统中的用户目录路径
   if (url.startsWith('http') && !new RegExp(wx.env.USER_DATA_PATH).test(url)) {
     const res = await Taro.downloadFile({ url: ensureHttps(url) })
+
     if (res.statusCode === 0) {
       return res.tempFilePath
     }
@@ -159,6 +164,7 @@ export async function getImageInfo(item: Image, index: number) {
   const borderRadius = item.borderRadius || 0
   const imgWidth = toRpx(imageInfo.width) // 图片真实宽度 单位 px
   const imgHeight = toRpx(imageInfo.height) // 图片真实高度 单位 px
+
   // 根据宽高比截取图片
   if (imgWidth / imgHeight <= width / height) {
     sx = 0
@@ -167,6 +173,7 @@ export async function getImageInfo(item: Image, index: number) {
     sy = 0
     sx = (imgWidth - (imgHeight / height) * width) / 2
   }
+
   // 给 canvas 画图准备参数，详见 ./draw.ts-drawImage
   const result: DrawImageData = {
     type: 'image',
@@ -215,15 +222,20 @@ export function getLinearColor(
     typeof h !== 'number'
   ) {
     console.warn('坐标或者宽高只支持数字')
+
     return color
   }
+
   let grd: CanvasGradient | string = color
+
   if (color.includes('linear-gradient')) {
     // fillStyle 不支持线性渐变色
-    const colorList = color.match(/\((\d+)deg,\s(.+)\s\d+%,\s(.+)\s\d+%/)
+    const colorList = /\((\d+)deg,\s(.+)\s\d+%,\s(.+)\s\d+%/.exec(color)
+
     if (!colorList) {
       return
     }
+
     const radian = Number.parseInt(colorList[1]) // 渐变弧度（角度）
     const color1 = colorList[2]
     const color2 = colorList[3]
@@ -237,6 +249,7 @@ export function getLinearColor(
       if (Number(radian) === 180) {
         grd = ctx.createLinearGradient(startX, startY, startX, startY + h)
       }
+
       if (Number(radian) === 0) {
         grd = ctx.createLinearGradient(startX, startY + h, startX, startY)
       }
@@ -245,9 +258,11 @@ export function getLinearColor(
     } else {
       throw new Error('只支持0 <= 颜色弧度 <= 180')
     }
+
     ;(grd as CanvasGradient).addColorStop(0, color1)
     ;(grd as CanvasGradient).addColorStop(1, color2)
   }
+
   return grd
 }
 
@@ -258,8 +273,10 @@ export function getTextX(textAlign: string, x: number, width: number) {
   if (textAlign === 'center') {
     return width / 2 + x
   }
+
   if (textAlign === 'right') {
     return width + x
   }
+
   return x
 }

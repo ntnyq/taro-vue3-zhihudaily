@@ -9,17 +9,22 @@ async function clearFaveriteList() {
     title: '提示',
     content: '确定清除所有收藏吗，清除后无法恢复？',
   })
+
   if (!res.confirm) {
     return
   }
+
   favoriteStore.dispose()
 }
+
 async function goStoryDetail(id: string) {
   if (!id) {
     return
   }
+
   Taro.navigateTo({ url: `/pages/detail/index?id=${id}` })
 }
+
 function goHome() {
   Taro.switchTab({ url: '/pages/index/index' })
 }
