@@ -103,12 +103,15 @@ export function _getTextWidth(
 ) {
   const { ctx } = drawOptions
   let texts: any[] = []
+
   if (Array.isArray(text)) {
     texts = text
   } else {
     texts.push(text)
   }
+
   let width = 0
+
   texts.forEach(
     ({
       fontSize,
@@ -123,6 +126,7 @@ export function _getTextWidth(
       width += ctx.measureText(textStr).width + marginLeft + marginRight
     },
   )
+
   return width
 }
 
@@ -170,6 +174,7 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
     // 如果超出一行 ，则判断要分为几行
     let fillText = '' // 当前行已拼接的文字
     let line = 1 // 当前是第几行
+
     for (let i = 0; i <= text.length - 1; i++) {
       // 将文字转为数组，一行文字一个元素
       fillText += text[i] // 当前已拼接文字串
@@ -189,9 +194,11 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
           } else {
             fillText = `${fillText.slice(0, Math.max(0, fillText.length - 1))}...`
           }
+
           textArr.push(fillText)
           break
         }
+
         // 如果不是最后一行，就换行
         textArr.push(fillText)
         line++
@@ -200,6 +207,7 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
         textArr.push(fillText)
       }
     }
+
     textWidth = width
   } else {
     textArr.push(text)
@@ -218,10 +226,12 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
   // 文本修饰，下划线、删除线什么的
   if (textDecoration !== 'none') {
     let lineY = y
+
     if (textDecoration === 'line-through') {
       // 目前只支持贯穿线
       lineY = y
     }
+
     ctx.save()
     ctx.moveTo(x, lineY)
     ctx.lineTo(x + textWidth, lineY)
@@ -229,6 +239,7 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
     ctx.stroke()
     ctx.restore()
   }
+
   return textWidth
 }
 
@@ -237,6 +248,7 @@ export function _drawSingleText(data: DrawTextData, drawOptions: DrawOptions) {
  */
 export function drawText(data: DrawTextData, drawOptions: DrawOptions) {
   const { x = 0, y = 0, text, baseLine } = data
+
   if (Array.isArray(text)) {
     const preText = { x, y, baseLine }
 
@@ -248,6 +260,7 @@ export function drawText(data: DrawTextData, drawOptions: DrawOptions) {
         Object.assign(item, { ...preText, y: y + (item.marginTop || 0) }),
         drawOptions,
       )
+
       preText.x += textWidth + (item.marginRight || 0) // 下一段文字的 x 坐标为上一段字 x坐标 + 文字宽度 + marginRight
     })
   } else {
@@ -312,10 +325,12 @@ export function drawBlock(data: DrawBlockData, drawOptions: DrawOptions) {
       typeof text.text === 'string' ? text : text.text,
       drawOptions,
     )
+
     blockWidth = Math.max(textWidth, width)
     blockWidth += paddingLeft + paddingLeft
 
     const { textAlign = 'left' } = text
+
     textY = y // 文字默认定位在块的左上角
     textX = x + paddingLeft
 
@@ -325,6 +340,7 @@ export function drawBlock(data: DrawBlockData, drawOptions: DrawOptions) {
     } else if (textAlign === 'right') {
       textX = x + blockWidth - paddingRight
     }
+
     drawText(Object.assign(text, { x: textX, y: textY }), drawOptions)
   } else {
     blockWidth = width
@@ -333,6 +349,7 @@ export function drawBlock(data: DrawBlockData, drawOptions: DrawOptions) {
   // 画矩形背景
   if (backgroundColor) {
     const grd = getLinearColor(ctx, backgroundColor, x, y, blockWidth, height)
+
     ctx.fillStyle = grd
 
     // 画圆角矩形
@@ -369,6 +386,7 @@ export function drawBlock(data: DrawBlockData, drawOptions: DrawOptions) {
   if (borderWidth && borderRadius > 0) {
     ctx.strokeStyle = borderColor
     ctx.lineWidth = borderWidth
+
     if (borderRadius > 0) {
       // 画圆角矩形边框
       _drawRadiusRect(
@@ -386,6 +404,7 @@ export function drawBlock(data: DrawBlockData, drawOptions: DrawOptions) {
       ctx.strokeRect(x, y, blockWidth, height)
     }
   }
+
   ctx.restore() // 将 canvas 恢复到最近的保存状态的方法
 }
 
@@ -412,6 +431,7 @@ export function drawImage(data: DrawImageData, drawOptions: DrawOptions) {
     } = data
 
     ctx.save()
+
     if (borderRadius > 0) {
       _drawRadiusRect(
         {
@@ -426,14 +446,17 @@ export function drawImage(data: DrawImageData, drawOptions: DrawOptions) {
       ctx.clip() // 裁切，后续绘图限制在这个裁切范围内，保证图片圆角
       ctx.fill()
       const img = canvas.createImage() // 创建图片对象
+
       img.src = imgPath
       img.addEventListener('load', () => {
         ctx.drawImage(img, toPx(sx), toPx(sy), toPx(sw), toPx(sh), x, y, w, h)
+
         if (borderWidth > 0) {
           ctx.strokeStyle = borderColor
           ctx.lineWidth = borderWidth
           ctx.stroke()
         }
+
         resolve()
         ctx.restore()
       })
@@ -451,6 +474,7 @@ export function drawImage(data: DrawImageData, drawOptions: DrawOptions) {
       ctx.clip() // 裁切，后续绘图限制在这个裁切范围内，保证图片圆角
       ctx.fill()
       const img = canvas.createImage() // 创建图片对象
+
       img.src = imgPath
       img.addEventListener('load', () => {
         ctx.drawImage(img, toPx(sx), toPx(sy), toPx(sw), toPx(sh), x, y, w, h)
@@ -459,6 +483,7 @@ export function drawImage(data: DrawImageData, drawOptions: DrawOptions) {
       })
     } else {
       const img = canvas.createImage() // 创建图片对象
+
       img.src = imgPath
       img.addEventListener('load', () => {
         ctx.drawImage(img, toPx(sx), toPx(sy), toPx(sw), toPx(sh), x, y, w, h)

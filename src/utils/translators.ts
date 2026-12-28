@@ -32,8 +32,12 @@ export function normalizeStory(html: string) {
   const images: string[] = []
   const questions: Question[] = []
   const questionHtmlList = html.match(RE_QUESTION)
+
   if (!questionHtmlList || questionHtmlList.length === 0) {
-    return { images, questions }
+    return {
+      images,
+      questions,
+    }
   }
 
   questionHtmlList.forEach(question => {
@@ -53,11 +57,13 @@ export function normalizeStory(html: string) {
         const hasImage = RE_IMAGE.test(content)
         const hasList = RE_OL.test(content) || RE_UL.test(content)
         const temp = { type: '', content: '' }
+
         if (hasImage) {
           const tempContentHtml = getMatchedString(
             content.match(RE_IMAGE_SOURCE),
           )
           const imageSrc = tempContentHtml.slice(5, -1)
+
           temp.content = imageSrc
           temp.type = 'IMAGE'
           images.push(imageSrc)
@@ -78,10 +84,16 @@ export function normalizeStory(html: string) {
             .replace(/&ldquo;/g, '"')
             .replace(/&rdquo;/g, '"')
         }
+
         return temp
       })
 
-      return { avatar, author, bio, contents }
+      return {
+        avatar,
+        author,
+        bio,
+        contents,
+      }
     })
 
     questions.push({ title, answers })
